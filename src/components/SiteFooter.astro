@@ -2,10 +2,11 @@
 import { t } from '../i18n';
 import { currentYear } from '../lib/dates';
 import ThemeSwitch from './ThemeSwitch.astro';
+import HolidayDrift from './holidays/HolidayDrift.astro';
 import HolidaySwitch from './holidays/HolidaySwitch.astro';
 
 interface Props {
-  /** It snows (Dec 1 – Jan 6): the footer has the "Празнични ефекти" switch. */
+  /** It snows (Dec 1 – Jan 6): the footer has the "Празнични ефекти" switch and a snowdrift on top. */
   holidaySwitch?: boolean;
 }
 
@@ -13,6 +14,7 @@ const { holidaySwitch = false } = Astro.props;
 ---
 
 <footer class="site-footer">
+  {holidaySwitch && <HolidayDrift />}
   <div class="container site-footer__inner">
     <p class="site-footer__copy">
       {t('footer.copyright', { year: String(currentYear()) })}
@@ -26,6 +28,7 @@ const { holidaySwitch = false } = Astro.props;
 
 <style>
   .site-footer {
+    position: relative;
     background: var(--nav-bg);
     color: var(--nav-text);
   }

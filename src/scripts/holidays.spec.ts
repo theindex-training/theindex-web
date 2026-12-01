@@ -2,10 +2,12 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   HOLIDAY_STORAGE_KEY,
+  SLEIGH_DELAY,
   initHolidays,
   readEffectsOn,
   storeEffects,
   takeFireworksShow,
+  takeSleighFlight,
 } from './holidays';
 
 /** What BaseLayout renders while it snows (season 2026), plus the footer switch and the canvas. */
@@ -237,6 +239,11 @@ describe('the сурвачка’s wish', () => {
     expect(dialog().classList).toContain('is-tapping');
     expect(openButton().hidden).toBe(false);
 
+    // A click outside (on the backdrop, the dialog element itself) leaves it open.
+    dialog().click();
+    expect(dialog().open).toBe(true);
+    expect(localStorage.getItem(HOLIDAY_STORAGE_KEY)).toBeNull();
+
     close().click();
     expect(dialog().open).toBe(false);
     expect(JSON.parse(localStorage.getItem(HOLIDAY_STORAGE_KEY)!)).toEqual({
@@ -276,5 +283,95 @@ describe('the сурвачка’s wish', () => {
     initHolidays(document, window);
     close().click();
     expect(localStorage.getItem(HOLIDAY_STORAGE_KEY)).toBeNull();
+  });
+});
+
+describe('Santa’s sleigh', () => {
+  function renderChristmas() {
+    const root = document.documentElement;
+    root.setAttribute('data-holiday-season', '2026');
+    root.setAttribute('data-holiday-december', '');
+    root.setAttribute('data-holiday-christmas', '');
+    root.setAttribute('data-holiday-snow', '');
+    root.setAttribute('data-holiday-day', '2026-12-22');
+    document.body.innerHTML = `
+      <div data-santa-sleigh hidden><svg class="sleigh"></svg></div>
+      <canvas data-holiday-snow-canvas hidden></canvas>`;
+  }
+  const sleigh = () =>
+    document.querySelector<HTMLElement>('[data-santa-sleigh]')!;
+
+  beforeEach(() => {
+    localStorage.clear();
+    vi.useFakeTimers();
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+    vi.restoreAllMocks();
+    for (const name of [
+      'data-holiday-season',
+      'data-holiday-december',
+      'data-holiday-christmas',
+      'data-holiday-snow',
+      'data-holiday-day',
+    ]) {
+      document.documentElement.removeAttribute(name);
+    }
+  });
+
+  it('flies once a day', () => {
+    expect(takeSleighFlight(localStorage, 2026, '2026-12-22')).toBe(true);
+    expect(takeSleighFlight(localStorage, 2026, '2026-12-22')).toBe(false);
+    expect(takeSleighFlight(localStorage, 2026, '2026-12-23')).toBe(true);
+    // Without storage (a preview) on every page.
+    expect(takeSleighFlight(undefined, 2026, '2026-12-22')).toBe(true);
+  });
+
+  it('sets off a little after the page opens, and lands hidden', () => {
+    stubMotion(false);
+    renderChristmas();
+    initHolidays(document, window);
+    expect(sleigh().hidden).toBe(true);
+    vi.advanceTimersByTime(SLEIGH_DELAY);
+    expect(sleigh().hidden).toBe(false);
+    expect(sleigh().classList).toContain('is-flying');
+    expect(JSON.parse(localStorage.getItem(HOLIDAY_STORAGE_KEY)!)).toEqual({
+      season: 2026,
+      sleigh: '2026-12-22',
+    });
+
+    sleigh().dispatchEvent(new Event('animationend'));
+    expect(sleigh().hidden).toBe(true);
+  });
+
+  it('stays home once flown today, with the effects off, or with less motion', () => {
+    stubMotion(false);
+    localStorage.setItem(
+      HOLIDAY_STORAGE_KEY,
+      JSON.stringify({ season: 2026, sleigh: '2026-12-22' }),
+    );
+    renderChristmas();
+    initHolidays(document, window);
+    vi.advanceTimersByTime(SLEIGH_DELAY);
+    expect(sleigh().hidden).toBe(true);
+
+    localStorage.setItem(
+      HOLIDAY_STORAGE_KEY,
+      JSON.stringify({ season: 2026, effects: false }),
+    );
+    renderChristmas();
+    initHolidays(document, window);
+    vi.advanceTimersByTime(SLEIGH_DELAY);
+    expect(sleigh().hidden).toBe(true);
+
+    localStorage.clear();
+    stubMotion(true);
+    renderChristmas();
+    initHolidays(document, window);
+    vi.advanceTimersByTime(SLEIGH_DELAY);
+    expect(sleigh().hidden).toBe(true);
   });
 });

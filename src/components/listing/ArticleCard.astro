@@ -28,7 +28,7 @@ const {
 const Heading = `h${headingLevel}` as const;
 ---
 
-<article class:list={['card', { 'card--featured': featured }]}>
+<article class:list={['card', 'holiday-frost', { 'card--featured': featured }]}>
   {article.featuredImage && (
     <ArticleImage
       class="card__image"

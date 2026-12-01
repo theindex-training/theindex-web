@@ -54,7 +54,9 @@ const title = q
 >
   <div class="container listing">
     <header class="listing__header">
-      <h1 class="listing__title">{t('articles.title')}</h1>
+      <h1 class="listing__title" data-snow={t('articles.title')}>
+        {t('articles.title')}
+      </h1>
       <form class="search" action={PATH} method="get" role="search">
         <label class="visually-hidden" for="search-q">
           {t('articles.search.label')}

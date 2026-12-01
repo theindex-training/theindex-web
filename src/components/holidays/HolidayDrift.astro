@@ -1,0 +1,40 @@
+---
+// The holidays' snowdrift (Dec 1 – Jan 6, effects on), lying on the top edge of the footer, as on
+// the portal's tab bar: it grows with --holiday-snow-depth and is hidden while the effects are off
+// (no `data-holiday-snow` on <html>). Decorative.
+---
+
+<svg
+  class="holiday-drift"
+  viewBox="0 0 300 30"
+  preserveAspectRatio="none"
+  aria-hidden="true"
+  focusable="false"
+  data-testid="holiday-snowdrift"
+>
+  <path d="M0 30V20C14 13 26 12 38 16S58 22 70 17 92 8 108 12 126 21 142 19 164 10 182 11 204 18 222 19 242 12 262 11 284 17 300 19V30Z"></path>
+</svg>
+
+<style>
+  .holiday-drift {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% - 1px);
+    left: 0;
+    display: none;
+    width: 100%;
+    height: calc(0.5rem + 0.75rem * var(--holiday-snow-depth, 0));
+    pointer-events: none;
+  }
+
+  :global(html[data-holiday-snow]) .holiday-drift {
+    display: block;
+  }
+
+  .holiday-drift path {
+    fill: var(--snow-fill);
+    stroke: var(--snow-edge);
+    stroke-width: 1.5;
+    vector-effect: non-scaling-stroke;
+  }
+</style>

@@ -1,0 +1,185 @@
+---
+// Santa's sleigh (Dec 20 – 27, rendered only then), as in the portal: once a day it flies across
+// the top of the window, pulled by two reindeer (the lead one with a red nose, the other with a
+// barbell on its antlers). src/scripts/holidays.ts shows it while the effects are on and the OS
+// doesn't ask for less motion, and hides it again once it has flown. Decorative.
+---
+
+<div data-santa-sleigh data-testid="santa-sleigh" aria-hidden="true" hidden>
+  <svg class="sleigh" viewBox="0 0 260 90" focusable="false">
+    <g class="sleigh__trail">
+      <circle cx="4" cy="70" r="1.6" />
+      <circle cx="12" cy="64" r="1.2" />
+      <circle cx="2" cy="58" r="1" />
+    </g>
+    <path class="sleigh__rein" d="M66 36 96 46 165 48M96 46l124-3" />
+    <ellipse class="sleigh__sack" cx="30" cy="38" rx="12" ry="13" />
+    <ellipse class="sleigh__coat" cx="62" cy="38" rx="10" ry="12" />
+    <circle class="sleigh__face" cx="66" cy="22" r="6" />
+    <path class="sleigh__beard" d="M60 23q6 12 12 0q-6 3-12 0Z" />
+    <path class="sleigh__coat" d="M59 18h14l4-11Z" />
+    <path class="sleigh__trim" d="M58 17h16v3H58Z" />
+    <circle class="sleigh__trim" cx="77" cy="7" r="2.4" />
+    <path
+      class="sleigh__body"
+      d="M18 68h72q8 0 6-10l-4-18-32 4-20-8-18 2q-6 14-4 30Z"
+    />
+    <path class="sleigh__runner" d="M10 74h84q10 0 10-10" />
+    <g class="deer" transform="translate(150 56)">
+      <path
+        class="deer__legs"
+        d="M10 4l6 12M6 4l2 13M-12 4l-7 11M-8 4l-2 13"
+      ></path>
+      <ellipse class="deer__body" rx="16" ry="7"></ellipse>
+      <path class="deer__body" d="M10-3 18-12l4 2-8 11Z"></path>
+      <ellipse class="deer__body" cx="23" cy="-12" rx="6" ry="4"></ellipse>
+      <path
+        class="deer__antlers"
+        d="M20-15l-3-9m2 4-5-2m8-2 1-9m0 5 4-3"
+      ></path>
+      <circle class="deer__nose" cx="29" cy="-12" r="2"></circle>
+      <g class="deer__barbell">
+        <path d="M6-27h28"></path>
+        <rect x="6" y="-32" width="3.5" height="10" rx="1"></rect>
+        <rect x="30.5" y="-32" width="3.5" height="10" rx="1"></rect>
+      </g>
+    </g>
+    <g class="deer" transform="translate(210 50)">
+      <path
+        class="deer__legs"
+        d="M10 4l6 12M6 4l2 13M-12 4l-7 11M-8 4l-2 13"
+      ></path>
+      <ellipse class="deer__body" rx="16" ry="7"></ellipse>
+      <path class="deer__body" d="M10-3 18-12l4 2-8 11Z"></path>
+      <ellipse class="deer__body" cx="23" cy="-12" rx="6" ry="4"></ellipse>
+      <path
+        class="deer__antlers"
+        d="M20-15l-3-9m2 4-5-2m8-2 1-9m0 5 4-3"
+      ></path>
+      <circle
+        class="deer__nose deer__nose--red"
+        cx="29"
+        cy="-12"
+        r="2"
+      ></circle>
+    </g>
+  </svg>
+</div>
+
+<style>
+  /* Across the top of the window, over the pages (as the snow), under modal dialogs. */
+  [data-santa-sleigh] {
+    position: fixed;
+    top: 0.5rem;
+    left: 0;
+    z-index: 30;
+    pointer-events: none;
+  }
+
+  .is-flying .sleigh {
+    animation-play-state: running;
+  }
+
+  .sleigh {
+    display: block;
+    width: clamp(10rem, 22vw, 16rem);
+    overflow: visible;
+    animation: sleigh-fly 10s linear both;
+    animation-play-state: paused;
+  }
+
+  /* Left to right, rising and dipping a little as it goes. */
+  @keyframes sleigh-fly {
+    from {
+      transform: translate(-20rem, 2rem) rotate(-4deg);
+    }
+
+    25% {
+      transform: translate(20vw, 0) rotate(-2deg);
+    }
+
+    50% {
+      transform: translate(48vw, 1.5rem) rotate(2deg);
+    }
+
+    75% {
+      transform: translate(76vw, -0.5rem) rotate(-3deg);
+    }
+
+    to {
+      transform: translate(calc(100vw + 4rem), -2rem) rotate(-6deg);
+    }
+  }
+
+  .sleigh__trail {
+    fill: var(--holiday-gold);
+  }
+
+  .sleigh__rein {
+    fill: none;
+    stroke: var(--holiday-gold);
+    stroke-width: 1.4;
+  }
+
+  .sleigh__sack {
+    fill: var(--holiday-green);
+  }
+
+  .sleigh__body {
+    fill: var(--holiday-red-dark);
+    stroke: var(--holiday-gold);
+    stroke-width: 1.2;
+  }
+
+  .sleigh__coat {
+    fill: var(--holiday-red);
+  }
+
+  .sleigh__runner {
+    fill: none;
+    stroke: var(--holiday-gold);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+
+  .sleigh__face {
+    fill: var(--survachka-popcorn);
+  }
+
+  .sleigh__beard,
+  .sleigh__trim {
+    fill: var(--snow-fill);
+    stroke: var(--snow-edge);
+    stroke-width: 0.6;
+  }
+
+  .deer__body {
+    fill: var(--survachka-wood);
+  }
+
+  .deer__legs,
+  .deer__antlers {
+    fill: none;
+    stroke: var(--survachka-wood);
+    stroke-linecap: round;
+    stroke-width: 3;
+  }
+
+  .deer__antlers {
+    stroke-width: 1.8;
+  }
+
+  .deer__nose {
+    fill: var(--survachka-wood);
+  }
+
+  .deer__nose--red {
+    fill: var(--holiday-red);
+  }
+
+  .deer__barbell {
+    fill: var(--holiday-red-dark);
+    stroke: var(--holiday-gold);
+    stroke-width: 1.6;
+  }
+</style>

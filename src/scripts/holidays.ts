@@ -10,11 +10,12 @@ import { Snowfall } from './snowfall';
  *   switched the effects off, by the inline script in BaseLayout.astro),
  * - `data-holiday-preview` on a `?holidayDate=` preview, which stores nothing.
  *
+ * - `[data-santa-sleigh]` on the page over Christmas (Dec 20 – 27: the sleigh, once a day).
  * - `data-holiday-new-year` (Dec 31 – Jan 2: the fireworks show, once a day) and
  *   `data-holiday-survachka` (Jan 1 – 6: the сурвачка's wish), with `data-holiday-day`.
  *
  * The same storage as the portal's HolidayService (theindex-front): one key, `holidays`, holding
- * `{ season, effects?: false, show?, survachka? }`, never read for another season and deleted
+ * `{ season, effects?: false, show?, survachka?, sleigh? }`, never read for another season and deleted
  * outside the season.
  */
 export const HOLIDAY_STORAGE_KEY = 'holidays';
@@ -36,6 +37,8 @@ export interface StoredHolidays {
   show?: string;
   /** The сурвачка's wish was seen (it opens by itself once a season). */
   survachka?: true;
+  /** The last day ('YYYY-MM-DD') Santa's sleigh flew across (once a day over Christmas). */
+  sleigh?: string;
 }
 
 /** The season's stored value; a fresh one when there is none, it is another season's or unreadable. */
@@ -104,6 +107,24 @@ export function takeFireworksShow(
   return true;
 }
 
+/**
+ * Whether Santa's sleigh flies across now: once a day. Answering yes remembers the day. Without
+ * storage (a preview) it flies on every page.
+ */
+export function takeSleighFlight(
+  storage: HolidayStorage | undefined,
+  season: number,
+  day: string,
+): boolean {
+  const stored = readStored(storage, season);
+  if (stored.sleigh === day) return false;
+  writeStored(storage, { ...stored, sleigh: day });
+  return true;
+}
+
+/** How long after the page opens the sleigh sets off. */
+export const SLEIGH_DELAY = 2500;
+
 function safeStorage(win: Window): Storage | undefined {
   try {
     return win.localStorage;
@@ -165,6 +186,23 @@ export function initHolidays(doc: Document, win: Window): void {
     });
   }
   apply(on);
+
+  // Christmas (Dec 20 – 27, the page has the sleigh): it flies across once a day, effects on.
+  const sleigh = doc.querySelector<HTMLElement>('[data-santa-sleigh]');
+  if (
+    sleigh &&
+    on &&
+    !reducedMotion &&
+    takeSleighFlight(storage, season, day)
+  ) {
+    win.setTimeout(() => {
+      sleigh.hidden = false;
+      sleigh.classList.add('is-flying');
+    }, SLEIGH_DELAY);
+    sleigh.addEventListener('animationend', () => {
+      sleigh.hidden = true;
+    });
+  }
 
   // New Year (Dec 31 – Jan 2): the day's show, once the сурвачка's wish (if it opens) is closed.
   const playShow = () => {

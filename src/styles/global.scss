@@ -41,6 +41,7 @@
   // The falling flakes: a touch of blue-grey and a darker rim, so they show on white cards too.
   --snow-flake: #dbe4ee;
   --snow-flake-edge: #7b8a9b;
+  --frost: #8fb0cf;
   --holiday-red: #d93a2f;
   --holiday-red-dark: #9e1b13;
   --holiday-green: #2f8f57;
@@ -87,6 +88,7 @@
   --snow-edge: #7d8a97;
   --snow-flake: #eef1f4;
   --snow-flake-edge: #5f6b77;
+  --frost: #a9c4dd;
   --holiday-red: #d93a2f;
   --holiday-red-dark: #9e1b13;
   --holiday-green: #2f8f57;
@@ -590,4 +592,26 @@ html[data-holiday-snow]
   :is(.home__title, .listing__title, .article__title)::after {
   color: var(--snow-fill);
   filter: drop-shadow(0 -1px 0 var(--snow-edge));
+}
+
+// The holidays' frost (December, while it snows), as in the portal: ice ferns creeping in from
+// two corners of the cards marked `.holiday-frost` (the article cards), thicker as the snow
+// deepens. Decorative; the pattern is a static file, fetched only in December.
+html[data-holiday-snow] .holiday-frost {
+  position: relative;
+}
+
+html[data-holiday-snow] .holiday-frost::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--frost);
+  opacity: calc(0.35 + 0.4 * var(--holiday-snow-depth, 0));
+  mask:
+    url('/holidays/frost-top-left.svg') top left /
+      calc(3rem + 3rem * var(--holiday-snow-depth, 0)) no-repeat,
+    url('/holidays/frost-bottom-right.svg') bottom right /
+      calc(2.5rem + 2.5rem * var(--holiday-snow-depth, 0)) no-repeat;
+  pointer-events: none;
 }

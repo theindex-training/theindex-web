@@ -32,9 +32,12 @@ test.describe('holidays', () => {
       ).toHaveAttribute('href', APP_URL);
 
       await expect(page.getByTestId('holiday-snow')).toBeVisible();
+      // A snowdrift lies on the footer.
+      await expect(page.getByTestId('holiday-snowdrift')).toBeVisible();
       await expect(effects(page)).toBeChecked();
       await effects(page).uncheck();
       await expect(page.getByTestId('holiday-snow')).toBeHidden();
+      await expect(page.getByTestId('holiday-snowdrift')).toBeHidden();
       // A preview stores nothing.
       expect(await stored(page)).toBeNull();
     },
@@ -60,6 +63,8 @@ test.describe('holidays', () => {
       ).toBeVisible();
       await expect(page.getByTestId('advent-teaser')).toHaveCount(0);
       await expect(page.getByTestId('holiday-snow')).toHaveCount(0);
+      await expect(page.getByTestId('holiday-snowdrift')).toHaveCount(0);
+      await expect(page.getByTestId('santa-sleigh')).toHaveCount(0);
       await expect(effects(page)).toHaveCount(0);
       // A preview never deletes the visitor's choice (the cleanup itself is unit-tested).
       expect(await stored(page)).toBe(
@@ -120,6 +125,21 @@ test.describe('holidays', () => {
         .getByRole('button', { name: t('holidays.newYear.open') })
         .click();
       await expect(wish).toBeVisible();
+    },
+  );
+
+  test(
+    'over Christmas Santa’s sleigh flies across the top',
+    { tag: '@desktop' },
+    async ({ page }) => {
+      await page.goto('/?holidayDate=2026-12-22');
+      await expect(page.getByTestId('santa-sleigh')).toBeVisible({
+        timeout: 8000,
+      });
+      // Not before Christmas.
+      await page.goto('/?holidayDate=2026-12-19');
+      await page.waitForTimeout(3500);
+      await expect(page.getByTestId('santa-sleigh')).toHaveCount(0);
     },
   );
 });

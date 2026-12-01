@@ -19,6 +19,7 @@ import SiteFooter from '../components/SiteFooter.astro';
 import SiteHeader from '../components/SiteHeader.astro';
 import AdventTeaser from '../components/holidays/AdventTeaser.astro';
 import HolidayEffects from '../components/holidays/HolidayEffects.astro';
+import SantaSleigh from '../components/holidays/SantaSleigh.astro';
 import SurvachkaDialog from '../components/holidays/SurvachkaDialog.astro';
 import { DEFAULT_LOCALE, t } from '../i18n';
 import { getConfig } from '../lib/config';
@@ -174,6 +175,7 @@ const {
     </main>
     <SiteFooter holidaySwitch={holidays.december} />
     {holidays.survachka && <SurvachkaDialog />}
+    {holidays.christmas && <SantaSleigh />}
     {holidays.december && <HolidayEffects />}
   </body>
 </html>

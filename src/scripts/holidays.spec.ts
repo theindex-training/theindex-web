@@ -239,6 +239,11 @@ describe('the сурвачка’s wish', () => {
     expect(dialog().classList).toContain('is-tapping');
     expect(openButton().hidden).toBe(false);
 
+    // A click outside (on the backdrop, the dialog element itself) leaves it open.
+    dialog().click();
+    expect(dialog().open).toBe(true);
+    expect(localStorage.getItem(HOLIDAY_STORAGE_KEY)).toBeNull();
+
     close().click();
     expect(dialog().open).toBe(false);
     expect(JSON.parse(localStorage.getItem(HOLIDAY_STORAGE_KEY)!)).toEqual({

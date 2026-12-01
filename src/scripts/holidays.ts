@@ -222,7 +222,8 @@ export function initHolidays(doc: Document, win: Window): void {
 
 /**
  * Jan 1 – 6: opens the сурвачка's wish by itself the first time this season (effects on or off:
- * it is a greeting), and from the сурвачка by the logo. Closing it remembers it was seen and calls
+ * it is a greeting), and from the сурвачка by the logo. Only its button (or Escape) closes it, not
+ * a click outside. Closing it remembers it was seen and calls
  * `closed`. Answers whether the wish opened by itself now.
  */
 function initSurvachka(
@@ -252,10 +253,7 @@ function initSurvachka(
     if (!stored.survachka) writeStored(storage, { ...stored, survachka: true });
     closed();
   });
-  dialog.addEventListener('click', (event) => {
-    // A click on the backdrop (the dialog element itself) closes it.
-    if (event.target === dialog) dialog.close();
-  });
+  // Only its button (or Escape, for keyboards) closes it, not a click outside: the wish gets read.
   dialog
     .querySelector('[data-survachka-close]')
     ?.addEventListener('click', () => dialog.close());

@@ -40,7 +40,9 @@ const shownUpdate =
         ))}
       </ul>
     )}
-    <h1 class="article__title">{article.title}</h1>
+    <h1 class="article__title" data-snow={article.title}>
+      {article.title}
+    </h1>
     <p class="article__meta">
       <span>{t('article.byline')}</span>
       {publishedAt && (

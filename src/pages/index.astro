@@ -28,7 +28,9 @@ const appName = t('common.appName');
   jsonLd={[websiteJsonLd(siteUrl, { name: appName, language: DEFAULT_LOCALE })]}
 >
   <div class="container home">
-    <h1 class="home__title">{t('home.heading')}</h1>
+    <h1 class="home__title" data-snow={t('home.heading')}>
+      {t('home.heading')}
+    </h1>
     {featured ? (
       <>
         <section aria-labelledby="home-featured">

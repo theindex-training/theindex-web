@@ -48,7 +48,9 @@ const { name } = category;
 >
   <div class="container listing">
     <header class="listing__header">
-      <h1 class="listing__title">{name}</h1>
+      <h1 class="listing__title" data-snow={name}>
+        {name}
+      </h1>
       {category.description && (
         <p class="listing__description">{category.description}</p>
       )}
